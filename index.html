@@ -602,6 +602,26 @@
         }
     
     
+    /* VISOR ESCÁNER IMEI — LIMPIO Y SIN DOBLE SOMBREADO */
+        #lector-imei-camara {
+            width: 100%;
+            min-height: 240px;
+            position: relative;
+            background: #000000;
+        }
+        #lector-imei-camara video {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 320px;
+            display: block !important;
+            object-fit: cover !important;
+        }
+        #lector-imei-camara #qr-shaded-region {
+            display: none !important;
+        }
+        #lector-imei-camara img[alt="Info icon"] {
+            display: none !important;
+        }
     </style>
     <!-- LIBRERÍAS OFICIALES FIREBASE (COMPAT SDK) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -2647,31 +2667,53 @@
     <!-- MODAL ESCÁNER DE CÓDIGO DE BARRAS / IMEI POR CÁMARA -->
     <div id="modal-escaner-imei" class="fixed inset-0 bg-slate-950/90 z-[140] backdrop-blur-md p-4 hidden flex items-center justify-center">
         <div class="bg-slate-900 text-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl border border-slate-700 flex flex-col">
-            <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 bg-blue-600/20 text-cyan-400 rounded-xl flex items-center justify-center border border-cyan-500/30">
+            <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 bg-blue-600/20 text-cyan-400 rounded-xl flex items-center justify-center border border-cyan-500/30 shrink-0">
                         <i class="fa-solid fa-barcode text-base"></i>
                     </div>
-                    <div>
-                        <h3 class="font-black text-xs sm:text-sm uppercase tracking-wider text-white">Escanear IMEI con Cámara</h3>
-                        <p class="text-[10px] text-slate-400">Apunta al código de barras de la caja (15 dígitos)</p>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-xs sm:text-sm uppercase tracking-wider text-white truncate">Escanear IMEI con Cámara</h3>
+                        <p class="text-[10px] text-slate-400 truncate">Apunta solo al código del IMEI 1 (15 dígitos)</p>
                     </div>
                 </div>
-                <button type="button" onclick="window.cerrarEscanerImeiCamara()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-linterna-imei" onclick="window.toggleLinternaImei()" class="hidden bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer transition-colors" title="Encender/Apagar Linterna">
+                        <i class="fa-solid fa-bolt text-xs"></i>
+                    </button>
+                    <button type="button" onclick="window.cerrarEscanerImeiCamara()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer" title="Cerrar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
             </div>
             <div class="p-4 space-y-3">
                 <div class="relative w-full rounded-2xl overflow-hidden bg-black border-2 border-cyan-500/40 min-h-[240px]">
-                    <div id="lector-imei-camara" class="w-full h-full"></div>
-                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div class="w-[82%] h-[58px] border-2 border-emerald-400/90 rounded-lg relative shadow-[0_0_0_9999px_rgba(2,6,23,0.45)]">
-                            <div class="absolute left-1 right-1 top-1/2 -translate-y-1/2 h-[2px] bg-red-500/90 shadow-[0_0_8px_rgba(239,68,68,0.9)]"></div>
+                    <div id="lector-imei-camara" class="w-full min-h-[240px]"></div>
+                    <div id="guia-laser-imei" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                        <div class="w-[84%] h-[58px] border-2 border-emerald-400/95 rounded-lg relative">
+                            <div class="absolute left-1 right-1 top-1/2 -translate-y-1/2 h-[2px] bg-red-500/95 shadow-[0_0_8px_rgba(239,68,68,0.95)]"></div>
                         </div>
                     </div>
                 </div>
-                <p id="lbl-estado-escaner-imei" class="text-[11px] text-center text-cyan-300 font-bold leading-snug">Iniciando cámara trasera...</p>
-                <p class="text-[10px] text-center text-slate-400 leading-snug">Alinea únicamente la <b class="text-white">primera barra (IMEI 1)</b> sobre la línea roja.</p>
+                <div id="lector-imei-foto-temp" class="hidden"></div>
+
+                <div class="space-y-1 text-center">
+                    <p id="lbl-estado-escaner-imei" class="text-[11px] text-cyan-300 font-bold leading-snug">Iniciando cámara trasera...</p>
+                    <p id="lbl-error-detalle-imei" class="hidden text-[10px] text-amber-300/95 bg-amber-950/50 border border-amber-500/30 rounded-lg px-2.5 py-1.5 font-mono break-words leading-snug"></p>
+                    <p class="text-[10px] text-slate-400 leading-snug">Alinea únicamente la <b class="text-white">primera barra (IMEI 1)</b> sobre la línea roja.</p>
+                </div>
+
+                <input type="file" id="input-foto-imei-fallback" accept="image/*" capture="environment" class="hidden" onchange="window.procesarFotoImeiFallback(this)">
+
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
+                    <button type="button" onclick="document.getElementById('input-foto-imei-fallback')?.click()" class="bg-blue-600 hover:bg-blue-500 text-white font-black text-[11px] py-2.5 px-2 rounded-xl cursor-pointer uppercase flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all">
+                        <i class="fa-solid fa-camera"></i> <span>Foto de Caja</span>
+                    </button>
+                    <button type="button" id="btn-reintentar-camara-imei" onclick="window.reintentarEscanerImeiCamara()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 font-bold text-[11px] py-2.5 px-2 rounded-xl cursor-pointer uppercase flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                        <i class="fa-solid fa-rotate-right"></i> <span>Reintentar</span>
+                    </button>
+                </div>
+
                 <button type="button" onclick="window.cerrarEscanerImeiCamara()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs py-2.5 rounded-xl cursor-pointer uppercase">
                     Cerrar Escáner
                 </button>
@@ -9072,9 +9114,11 @@
             }
         };
 
-        // ESCÁNER DE CÓDIGO DE BARRAS IMEI POR CÁMARA (HTML5-QRCODE)
+        // ESCÁNER DE CÓDIGO DE BARRAS IMEI POR CÁMARA (HTML5-QRCODE + FALLBACK NATIVO Y FOTO)
         let _escanerImeiInstancia = null;
         let _campoDestinoImeiId = null;
+        let _escanerImeiSesionId = 0;
+        let _linternaImeiActiva = false;
 
         window._validarLuhnImei = function(num) {
             const s = String(num || '').replace(/\D/g, '');
@@ -9091,111 +9135,439 @@
             return (sum % 10) === 0;
         };
 
-        window.abrirEscanerImeiCamara = async function(inputId) {
-            _campoDestinoImeiId = inputId;
-            const modal = document.getElementById('modal-escaner-imei');
-            const lbl = document.getElementById('lbl-estado-escaner-imei');
-            if (!modal) return;
-            modal.classList.remove('hidden');
-            if (lbl) lbl.innerText = "Iniciando cámara trasera...";
-
-            if (typeof Html5Qrcode === 'undefined') {
-                if (lbl) lbl.innerText = "⚠️ No se pudo cargar el módulo de cámara (requiere conexión a internet). Puedes ingresar el IMEI manualmente.";
-                return;
+        window._extraerImeiValidoDeTexto = function(texto) {
+            const soloDigitos = String(texto || '').replace(/\D/g, '');
+            if (soloDigitos.length < 15) return null;
+            for (let i = 0; i <= soloDigitos.length - 15; i++) {
+                const cand = soloDigitos.slice(i, i + 15);
+                if (window._validarLuhnImei(cand)) return cand;
             }
+            return null;
+        };
 
-            try {
-                if (_escanerImeiInstancia) {
-                    try { await _escanerImeiInstancia.stop(); } catch(e) {}
-                    try { _escanerImeiInstancia.clear(); } catch(e) {}
-                }
+        window._aplicarImeiCapturado = function(imeiValido) {
+            const target = document.getElementById(_campoDestinoImeiId);
+            if (target) {
+                target.value = imeiValido;
+                target.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (navigator.vibrate) {
+                try { navigator.vibrate(100); } catch(e) {}
+            }
+            window.cerrarEscanerImeiCamara();
+        };
 
-                const configScanner = {
-                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-                };
-                if (typeof Html5QrcodeSupportedFormats !== 'undefined') {
-                    configScanner.formatsToSupport = [
-                        Html5QrcodeSupportedFormats.CODE_128,
-                        Html5QrcodeSupportedFormats.CODE_39,
-                        Html5QrcodeSupportedFormats.ITF,
-                        Html5QrcodeSupportedFormats.EAN_13,
-                        Html5QrcodeSupportedFormats.CODABAR
-                    ];
-                }
-
-                _escanerImeiInstancia = new Html5Qrcode("lector-imei-camara", configScanner);
-
-                let ultimoImeiLeido = "";
-                let conteoImeiConfirm = 0;
-
-                const config = {
-                    fps: 15,
-                    qrbox: function(viewfinderWidth, viewfinderHeight) {
-                        const w = Math.max(180, Math.min(Math.floor(viewfinderWidth * 0.84), 320));
-                        const h = Math.max(50, Math.min(Math.floor(viewfinderHeight * 0.28), 64));
-                        return { width: w, height: h };
-                    },
-                    aspectRatio: 1.33,
-                    disableFlip: false
-                };
-
-                await _escanerImeiInstancia.start(
-                    { facingMode: { ideal: "environment" } },
-                    config,
-                    (decodedText) => {
-                        const soloDigitos = String(decodedText || '').replace(/\D/g, '');
-                        const candidatos = [];
-                        for (let i = 0; i <= soloDigitos.length - 15; i++) {
-                            candidatos.push(soloDigitos.slice(i, i + 15));
-                        }
-                        const imeiValido = candidatos.find(c => window._validarLuhnImei(c));
-
-                        if (!imeiValido) {
-                            if (lbl && soloDigitos.length >= 4) {
-                                lbl.innerText = `Código ignorado (${soloDigitos.slice(0, 12)}) — Enfoca solo la barra de IMEI 1 (15 dígitos).`;
-                            }
-                            return;
-                        }
-
-                        if (imeiValido === ultimoImeiLeido) {
-                            conteoImeiConfirm++;
-                        } else {
-                            ultimoImeiLeido = imeiValido;
-                            conteoImeiConfirm = 1;
-                            if (lbl) lbl.innerText = `⏳ Confirmando IMEI: ${imeiValido}...`;
-                        }
-
-                        if (conteoImeiConfirm >= 2) {
-                            const target = document.getElementById(_campoDestinoImeiId);
-                            if (target) {
-                                target.value = imeiValido;
-                                target.dispatchEvent(new Event('input', { bubbles: true }));
-                            }
-                            if (navigator.vibrate) {
-                                try { navigator.vibrate(100); } catch(e) {}
-                            }
-                            window.cerrarEscanerImeiCamara();
-                        }
-                    },
-                    () => {}
-                );
-                if (lbl) lbl.innerText = "📷 Alinea el IMEI 1 dentro de la franja verde";
-            } catch (err) {
-                console.error("Error cámara IMEI:", err);
-                if (lbl) {
-                    lbl.innerText = "⚠️ No se pudo abrir la cámara. Verifica los permisos o abre el sistema desde tu enlace web (HTTPS).";
+        window._mostrarErrorEscanerImei = function(mensajePrincipal, detalleTecnico) {
+            const lbl = document.getElementById('lbl-estado-escaner-imei');
+            const det = document.getElementById('lbl-error-detalle-imei');
+            if (lbl) lbl.innerText = mensajePrincipal;
+            if (det) {
+                if (detalleTecnico) {
+                    det.innerText = detalleTecnico;
+                    det.classList.remove('hidden');
+                } else {
+                    det.innerText = '';
+                    det.classList.add('hidden');
                 }
             }
         };
 
+        window._detenerInstanciaEscanerImei = async function() {
+            const btnFlash = document.getElementById('btn-linterna-imei');
+            if (btnFlash) {
+                btnFlash.classList.add('hidden');
+                btnFlash.classList.remove('bg-amber-400', 'text-slate-950');
+            }
+            _linternaImeiActiva = false;
+            if (_escanerImeiInstancia) {
+                const inst = _escanerImeiInstancia;
+                _escanerImeiInstancia = null;
+                try { await inst.stop(); } catch(e) {}
+                try { inst.clear(); } catch(e) {}
+            }
+        };
+
+        window._esErrorPermisoOSeguridadCamara = function(err) {
+            const txt = String((err && (err.name || err.message)) || err || '');
+            return /NotAllowedError|PermissionDeniedError|SecurityError|permission|denied/i.test(txt);
+        };
+
+        window._clasificarErrorCamaraImei = function(err) {
+            const nombre = (err && err.name) ? String(err.name) : '';
+            const msg = (err && err.message) ? String(err.message) : String(err || 'Error desconocido');
+            const combo = `${nombre} ${msg}`;
+            const detalle = `Detalle técnico: ${nombre ? nombre + ' — ' : ''}${msg}`.slice(0, 180);
+
+            if (!window.isSecureContext || location.protocol === 'file:' || location.protocol === 'content:') {
+                return {
+                    titulo: "⚠️ La cámara en vivo requiere abrir la página desde tu enlace HTTPS (ej: tucocel.github.io). Usa «Foto de Caja» para escanear ahora.",
+                    detalle: `Origen actual no seguro (${location.protocol}//)`
+                };
+            }
+            if (/NotAllowedError|PermissionDeniedError|permission|denied/i.test(combo)) {
+                return {
+                    titulo: "⚠️ Permiso de cámara bloqueado. Toca el ícono del candado en la barra del navegador → Permisos → Cámara → Permitir, y pulsa «Reintentar».",
+                    detalle
+                };
+            }
+            if (/NotReadableError|TrackStartError/i.test(combo)) {
+                return {
+                    titulo: "⚠️ La cámara está ocupada por otra app o bloqueada por el sistema. Cierra otras apps de cámara o usa «Foto de Caja».",
+                    detalle
+                };
+            }
+            if (/NotFoundError|DevicesNotFoundError/i.test(combo)) {
+                return {
+                    titulo: "⚠️ No se detectó una cámara disponible en este dispositivo. Usa «Foto de Caja» o escribe el IMEI.",
+                    detalle
+                };
+            }
+            if (/SecurityError/i.test(combo)) {
+                return {
+                    titulo: "⚠️ El navegador bloqueó la cámara por seguridad. Ábrelo desde tu enlace HTTPS o usa «Foto de Caja».",
+                    detalle
+                };
+            }
+            return {
+                titulo: "⚠️ No se pudo iniciar la cámara en vivo. Pulsa «Reintentar» o usa «Foto de Caja».",
+                detalle
+            };
+        };
+
+        window.toggleLinternaImei = async function() {
+            if (!_escanerImeiInstancia) return;
+            try {
+                const caps = _escanerImeiInstancia.getRunningTrackCameraCapabilities();
+                if (caps && caps.torchFeature && caps.torchFeature().isSupported()) {
+                    const nuevoEstado = !_linternaImeiActiva;
+                    await caps.torchFeature().apply(nuevoEstado);
+                    _linternaImeiActiva = nuevoEstado;
+                    const btnFlash = document.getElementById('btn-linterna-imei');
+                    if (btnFlash) {
+                        btnFlash.classList.toggle('bg-amber-400', nuevoEstado);
+                        btnFlash.classList.toggle('text-slate-950', nuevoEstado);
+                    }
+                }
+            } catch(e) {
+                console.warn("Linterna no disponible:", e);
+            }
+        };
+
+        window._iniciarConConfigCamaraImei = async function(sesionId, usarNativo, camConfig, lbl) {
+            const configScanner = {};
+            if (usarNativo && ('BarcodeDetector' in window)) {
+                configScanner.useBarCodeDetectorIfSupported = true;
+                configScanner.experimentalFeatures = { useBarCodeDetectorIfSupported: true };
+            } else {
+                configScanner.useBarCodeDetectorIfSupported = false;
+            }
+            if (typeof Html5QrcodeSupportedFormats !== 'undefined') {
+                configScanner.formatsToSupport = [
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.ITF,
+                    Html5QrcodeSupportedFormats.EAN_13
+                ];
+            }
+
+            const inst = new Html5Qrcode("lector-imei-camara", configScanner);
+            _escanerImeiInstancia = inst;
+
+            let ultimoImeiLeido = "";
+            let conteoImeiConfirm = 0;
+
+            const configVisor = {
+                fps: 12,
+                qrbox: function(viewfinderWidth, viewfinderHeight) {
+                    const vw = Math.max(120, Math.floor(viewfinderWidth || 280));
+                    const vh = Math.max(100, Math.floor(viewfinderHeight || 240));
+                    const w = Math.max(50, Math.min(Math.floor(vw * 0.85), 340, vw - 12));
+                    const h = Math.max(50, Math.min(Math.floor(vh * 0.28), 68, vh - 12));
+                    return { width: w, height: h };
+                },
+                disableFlip: false
+            };
+
+            await inst.start(
+                camConfig,
+                configVisor,
+                (decodedText) => {
+                    if (sesionId !== _escanerImeiSesionId) return;
+                    const imeiValido = window._extraerImeiValidoDeTexto(decodedText);
+                    if (!imeiValido) {
+                        const soloDig = String(decodedText || '').replace(/\D/g, '');
+                        if (lbl && soloDig.length >= 4) {
+                            lbl.innerText = `Código ignorado (${soloDig.slice(0, 12)}) — Enfoca solo la barra de IMEI 1 (15 dígitos).`;
+                        }
+                        return;
+                    }
+                    if (imeiValido === ultimoImeiLeido) {
+                        conteoImeiConfirm++;
+                    } else {
+                        ultimoImeiLeido = imeiValido;
+                        conteoImeiConfirm = 1;
+                        if (lbl) lbl.innerText = `⏳ Confirmando IMEI: ${imeiValido}...`;
+                    }
+                    if (conteoImeiConfirm >= 2) {
+                        _escanerImeiSesionId++;
+                        window._aplicarImeiCapturado(imeiValido);
+                    }
+                },
+                () => {}
+            );
+
+            // Si el usuario cerró mientras arrancaba, apagar inmediatamente
+            if (sesionId !== _escanerImeiSesionId) {
+                try { await inst.stop(); } catch(e) {}
+                try { inst.clear(); } catch(e) {}
+                if (_escanerImeiInstancia === inst) _escanerImeiInstancia = null;
+                return false;
+            }
+
+            // Habilitar botón de linterna si el teléfono la soporta
+            try {
+                const caps = inst.getRunningTrackCameraCapabilities();
+                if (caps && caps.torchFeature && caps.torchFeature().isSupported()) {
+                    document.getElementById('btn-linterna-imei')?.classList.remove('hidden');
+                }
+            } catch(e) {}
+
+            return true;
+        };
+
+        window.abrirEscanerImeiCamara = async function(inputId) {
+            _campoDestinoImeiId = inputId;
+            const sesionId = ++_escanerImeiSesionId;
+            const modal = document.getElementById('modal-escaner-imei');
+            const lbl = document.getElementById('lbl-estado-escaner-imei');
+            const guia = document.getElementById('guia-laser-imei');
+            if (!modal) return;
+
+            modal.classList.remove('hidden');
+            guia?.classList.remove('hidden');
+            window._mostrarErrorEscanerImei("Iniciando cámara trasera...", "");
+
+            // Detener cualquier instancia previa y esperar un instante para que el modal tome dimensiones reales
+            await window._detenerInstanciaEscanerImei();
+            await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));
+            if (sesionId !== _escanerImeiSesionId) return;
+
+            // Verificar contexto seguro (HTTPS) para cámara en vivo
+            const protocolo = String(location.protocol || '');
+            if (!window.isSecureContext || protocolo === 'file:' || protocolo === 'content:' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                window._mostrarErrorEscanerImei(
+                    "⚠️ La cámara en vivo requiere abrir el sistema desde tu enlace web (HTTPS). Mientras tanto, pulsa «Foto de Caja» para escanear el IMEI 1.",
+                    `Origen actual: ${protocolo}//${location.host || 'archivo local'} (no permite video en vivo)`
+                );
+                return;
+            }
+
+            if (typeof Html5Qrcode === 'undefined') {
+                window._mostrarErrorEscanerImei(
+                    "⚠️ No cargó el lector de video (revisa internet). Puedes usar «Foto de Caja» o escribir el IMEI manualmente.",
+                    "Html5Qrcode no disponible en memoria"
+                );
+                return;
+            }
+
+            let ultimoError = null;
+            const intentosMotor = ('BarcodeDetector' in window) ? [true, false] : [false];
+
+            // Construir lista de intentos de cámara: primero string "environment", luego deviceId real vía getCameras()
+            let listaCamaras = [{ facingMode: "environment" }];
+            let camarasCargadas = false;
+
+            for (const usarNativo of intentosMotor) {
+                for (let idx = 0; idx < listaCamaras.length; idx++) {
+                    if (sesionId !== _escanerImeiSesionId) return;
+                    try {
+                        const ok = await window._iniciarConConfigCamaraImei(sesionId, usarNativo, listaCamaras[idx], lbl);
+                        if (ok) {
+                            window._mostrarErrorEscanerImei("📷 Alinea el IMEI 1 sobre la línea roja", "");
+                            return;
+                        }
+                        return;
+                    } catch (err) {
+                        ultimoError = err;
+                        console.warn(`Intento escáner IMEI falló (nativo=${usarNativo}, camIdx=${idx}):`, err);
+                        await window._detenerInstanciaEscanerImei();
+
+                        // Si el permiso fue negado o hay bloqueo de seguridad, no insistir con más intentos
+                        if (window._esErrorPermisoOSeguridadCamara(err)) {
+                            const info = window._clasificarErrorCamaraImei(err);
+                            window._mostrarErrorEscanerImei(info.titulo, info.detalle);
+                            return;
+                        }
+
+                        // Consultar deviceIds reales si el primer intento con facingMode falló
+                        if (!camarasCargadas && typeof Html5Qrcode.getCameras === 'function') {
+                            camarasCargadas = true;
+                            try {
+                                const cams = await Html5Qrcode.getCameras();
+                                if (Array.isArray(cams) && cams.length > 0) {
+                                    const rear = cams.filter(c => /back|rear|trasera|environment|wide/i.test(c.label || ''));
+                                    const otras = cams.filter(c => !rear.includes(c));
+                                    const ordenadas = rear.length ? [...rear, ...otras.reverse()] : [...cams].reverse();
+                                    ordenadas.forEach(c => {
+                                        if (c && c.id) listaCamaras.push(c.id);
+                                    });
+                                }
+                            } catch (camErr) {
+                                console.warn("No se pudo listar cámaras:", camErr);
+                            }
+                        }
+                    }
+                }
+            }
+
+            const infoFinal = window._clasificarErrorCamaraImei(ultimoError);
+            window._mostrarErrorEscanerImei(infoFinal.titulo, infoFinal.detalle);
+        };
+
+        window.reintentarEscanerImeiCamara = function() {
+            if (_campoDestinoImeiId) {
+                window.abrirEscanerImeiCamara(_campoDestinoImeiId);
+            }
+        };
+
+        window.procesarFotoImeiFallback = async function(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            input.value = '';
+
+            // Detener cámara en vivo si estaba activa
+            _escanerImeiSesionId++;
+            await window._detenerInstanciaEscanerImei();
+            document.getElementById('guia-laser-imei')?.classList.add('hidden');
+            window._mostrarErrorEscanerImei("🔍 Buscando código de barras del IMEI 1 en la foto...", "");
+
+            const leerImagen = (blobFile) => new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(blobFile);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+                img.src = url;
+            });
+
+            let imeiEncontrado = null;
+            let ultimoTextoLeido = '';
+
+            try {
+                const img = await leerImagen(file);
+
+                // 1) Detector nativo BarcodeDetector: detecta TODOS los códigos y elige el MÁS ARRIBA (IMEI 1)
+                if ('BarcodeDetector' in window) {
+                    try {
+                        let formatos = ['code_128', 'code_39', 'itf', 'ean_13'];
+                        if (typeof BarcodeDetector.getSupportedFormats === 'function') {
+                            const sop = await BarcodeDetector.getSupportedFormats();
+                            formatos = formatos.filter(f => sop.includes(f));
+                        }
+                        if (formatos.length > 0) {
+                            const detector = new BarcodeDetector({ formats: formatos });
+                            const resultados = await detector.detect(img);
+                            if (Array.isArray(resultados) && resultados.length > 0) {
+                                // Ordenar de arriba hacia abajo (boundingBox.y ascendente) para priorizar IMEI 1
+                                const ordenados = [...resultados].sort((a, b) => {
+                                    const ya = (a.boundingBox && a.boundingBox.y) || 0;
+                                    const yb = (b.boundingBox && b.boundingBox.y) || 0;
+                                    return ya - yb;
+                                });
+                                for (const r of ordenados) {
+                                    if (r && r.rawValue) {
+                                        ultimoTextoLeido = String(r.rawValue);
+                                        const val = window._extraerImeiValidoDeTexto(r.rawValue);
+                                        if (val) { imeiEncontrado = val; break; }
+                                    }
+                                }
+                            }
+                        }
+                    } catch (bdErr) {
+                        console.warn("BarcodeDetector foto falló:", bdErr);
+                    }
+                }
+
+                // 2) Respaldo con Html5Qrcode.scanFile (franja superior primero para cajas con 2 IMEIs, luego foto completa)
+                if (!imeiEncontrado && typeof Html5Qrcode !== 'undefined') {
+                    const tmpId = "lector-imei-foto-temp";
+                    let scannerFoto = null;
+                    try {
+                        const cfgFoto = {};
+                        if (typeof Html5QrcodeSupportedFormats !== 'undefined') {
+                            cfgFoto.formatsToSupport = [
+                                Html5QrcodeSupportedFormats.CODE_128,
+                                Html5QrcodeSupportedFormats.CODE_39,
+                                Html5QrcodeSupportedFormats.ITF,
+                                Html5QrcodeSupportedFormats.EAN_13
+                            ];
+                        }
+                        scannerFoto = new Html5Qrcode(tmpId, cfgFoto);
+
+                        const recortarAArchivo = (yFrac, hFrac, nombre) => new Promise((resolve) => {
+                            const canvas = document.createElement('canvas');
+                            const sw = img.naturalWidth || img.width;
+                            const sh = img.naturalHeight || img.height;
+                            const sy = Math.floor(sh * yFrac);
+                            const ch = Math.max(40, Math.floor(sh * hFrac));
+                            const scale = Math.min(1.5, 1280 / Math.max(1, sw));
+                            canvas.width = Math.round(sw * scale);
+                            canvas.height = Math.round(ch * scale);
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, sy, sw, ch, 0, 0, canvas.width, canvas.height);
+                            canvas.toBlob((blob) => {
+                                if (!blob) return resolve(null);
+                                resolve(new File([blob], nombre, { type: 'image/jpeg' }));
+                            }, 'image/jpeg', 0.92);
+                        });
+
+                        const pruebas = [file];
+                        const franjaSup = await recortarAArchivo(0.08, 0.50, 'imei_sup.jpg');
+                        const franjaMed = await recortarAArchivo(0.25, 0.40, 'imei_med.jpg');
+                        const franjaInf = await recortarAArchivo(0.45, 0.45, 'imei_inf.jpg');
+                        if (franjaSup) pruebas.unshift(franjaSup);
+                        if (franjaMed) pruebas.push(franjaMed);
+                        if (franjaInf) pruebas.push(franjaInf);
+
+                        for (const archivoPrueba of pruebas) {
+                            try {
+                                const decoded = await scannerFoto.scanFile(archivoPrueba, false);
+                                if (decoded) {
+                                    ultimoTextoLeido = String(decoded);
+                                    const val = window._extraerImeiValidoDeTexto(decoded);
+                                    if (val) { imeiEncontrado = val; break; }
+                                }
+                            } catch (e) {}
+                        }
+                    } finally {
+                        if (scannerFoto) {
+                            try { scannerFoto.clear(); } catch (e) {}
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error procesando foto IMEI:", err);
+                window._mostrarErrorEscanerImei(
+                    "⚠️ No se pudo analizar la foto. Intenta acercarte más al código de barras del IMEI 1 con buena luz.",
+                    `Detalle: ${(err && err.message) || err}`
+                );
+                return;
+            }
+
+            if (imeiEncontrado) {
+                window._aplicarImeiCapturado(imeiEncontrado);
+            } else {
+                const extra = ultimoTextoLeido
+                    ? `Se leyó "${ultimoTextoLeido.slice(0, 24)}", pero no es un IMEI válido de 15 dígitos.`
+                    : `No se detectó un código legible. Toma la foto más cerca y de frente solo al primer código (IMEI 1).`;
+                window._mostrarErrorEscanerImei("⚠️ No se pudo leer el IMEI 1 en la foto.", extra);
+            }
+        };
+
         window.cerrarEscanerImeiCamara = async function() {
+            _escanerImeiSesionId++;
             const modal = document.getElementById('modal-escaner-imei');
             if (modal) modal.classList.add('hidden');
-            if (_escanerImeiInstancia) {
-                try { await _escanerImeiInstancia.stop(); } catch(e) {}
-                try { _escanerImeiInstancia.clear(); } catch(e) {}
-                _escanerImeiInstancia = null;
-            }
+            await window._detenerInstanciaEscanerImei();
         };
 
         // SELECTOR OPCIONAL DE BOLÍVARES (Bs) AL IMPRIMIR O ENVIAR POR WHATSAPP
